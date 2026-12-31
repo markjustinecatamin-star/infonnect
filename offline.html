@@ -4,7 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Offline — Infonnect</title>
-    <meta name="theme-color" content="#0f172a" />
+    <meta name="theme-color" content="#0F172A" />
+    <link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg" />
+    <link rel="apple-touch-icon" href="/assets/icons/favicon.svg" />
     <link rel="manifest" href="/manifest.json" />
     <link rel="stylesheet" href="/assets/css/styles.css" />
     <script src="https://cdn.tailwindcss.com"></script>
@@ -14,18 +16,41 @@
 
     <header class="border-b border-slate-200 bg-white">
       <div
-        class="mx-auto flex max-w-4xl items-center justify-between px-4 py-4"
+        class="mx-auto flex max-w-4xl items-center justify-between px-4 py-3"
       >
         <a
           href="/index.html"
-          class="text-xl font-extrabold tracking-tight text-slate-900"
+          class="inline-flex min-h-[48px] items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded"
+          aria-label="Infonnect home"
         >
-          Infonnect
+          <img
+            src="/assets/icons/logo.svg"
+            alt="Infonnect"
+            class="h-8 w-auto"
+          />
         </a>
         <span
-          class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900"
+          class="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1.5 text-xs font-semibold text-amber-900"
         >
-          Offline Mode
+          <svg
+            class="h-3.5 w-3.5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <line x1="2" y1="2" x2="22" y2="22" />
+            <path d="M8.5 16.5a5 5 0 0 1 7 0" />
+            <path d="M2 8.82a15 15 0 0 1 4.17-2.65" />
+            <path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76" />
+            <path d="M16.85 11.25a10 10 0 0 1 2.22 1.68" />
+            <path d="M5 13a10 10 0 0 1 5.24-2.76" />
+            <line x1="12" y1="20" x2="12.01" y2="20" />
+          </svg>
+          Offline Edition
         </span>
       </div>
     </header>
@@ -34,24 +59,49 @@
       id="main-content"
       class="mx-auto flex flex-1 max-w-xl flex-col items-center justify-center px-4 py-16 text-center"
     >
-      <h1 class="mb-3 text-3xl font-bold text-slate-900">
-        You are currently offline
+      <div
+        class="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-900 text-blue-400"
+      >
+        <svg
+          class="h-8 w-8"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <line x1="2" y1="2" x2="22" y2="22" />
+          <path d="M8.5 16.5a5 5 0 0 1 7 0" />
+          <path d="M2 8.82a15 15 0 0 1 4.17-2.65" />
+          <path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76" />
+          <path d="M16.85 11.25a10 10 0 0 1 2.22 1.68" />
+          <path d="M5 13a10 10 0 0 1 5.24-2.76" />
+          <line x1="12" y1="20" x2="12.01" y2="20" />
+        </svg>
+      </div>
+
+      <h1 class="mb-3 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+        No Internet Connection
       </h1>
-      <p class="mb-6 text-slate-700">
-        This page has not been saved to your device yet. Return to the homepage
-        to read your cached articles, or retry once your connection is restored.
+      <p class="mb-2 text-base text-slate-700">
+        This page has not been saved to your device yet. Return to the feed to
+        read saved stories, or retry once you are back online.
       </p>
-      <div class="flex flex-wrap items-center justify-center gap-3">
+      <p id="cached-count" class="mb-7 text-sm font-medium text-blue-700"></p>
+
+      <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center sm:justify-center">
         <a
           href="/index.html"
-          class="rounded-md bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
+          class="inline-flex min-h-[48px] items-center justify-center rounded-lg bg-slate-900 px-6 py-3 text-sm font-semibold text-white hover:bg-slate-800"
         >
-          Go to Cached Feed
+          Read Saved Stories
         </a>
         <button
           id="retry-btn"
           type="button"
-          class="rounded-md border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 hover:bg-slate-100"
+          class="inline-flex min-h-[48px] items-center justify-center rounded-lg border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-900 hover:bg-slate-100"
         >
           Retry Connection
         </button>
@@ -62,6 +112,23 @@
       document.getElementById("retry-btn").addEventListener("click", () => {
         window.location.reload();
       });
+
+      if ("indexedDB" in window) {
+        const req = indexedDB.open("infonnect-offline");
+        req.onsuccess = (event) => {
+          const db = event.target.result;
+          if (!db.objectStoreNames.contains("articles")) return;
+          const tx = db.transaction("articles", "readonly");
+          const countReq = tx.objectStore("articles").count();
+          countReq.onsuccess = () => {
+            const count = countReq.result;
+            const el = document.getElementById("cached-count");
+            if (el && count > 0) {
+              el.textContent = `${count} saved ${count === 1 ? "story" : "stories"} available offline.`;
+            }
+          };
+        };
+      }
     </script>
   </body>
 </html>

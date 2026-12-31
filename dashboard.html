@@ -4,7 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>Editorial Dashboard — Infonnect</title>
+    <meta name="theme-color" content="#0F172A" />
+    <title>Newsroom CMS — Infonnect</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg" />
+    <link rel="apple-touch-icon" href="/assets/icons/favicon.svg" />
+    <link rel="manifest" href="/manifest.json" />
     <link rel="stylesheet" href="/assets/css/styles.css" />
     <script src="https://cdn.tailwindcss.com"></script>
   </head>
@@ -12,23 +16,30 @@
     <a href="#main-content" class="skip-link">Skip to dashboard content</a>
 
     <header class="border-b border-slate-200 bg-white">
-      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2.5">
         <div class="flex items-center gap-3">
-          <a href="/index.html" class="text-xl font-extrabold tracking-tight text-slate-900">
-            Infonnect
+          <a
+            href="/index.html"
+            class="inline-flex min-h-[48px] items-center rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+            aria-label="Infonnect public site"
+          >
+            <img src="/assets/icons/logo.svg" alt="Infonnect" class="h-8 w-auto" />
           </a>
-          <span class="rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
-            Editorial CMS
+          <span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
+            Newsroom CMS
           </span>
         </div>
 
-        <div id="user-bar" class="hidden items-center gap-3 text-xs">
+        <div id="user-bar" class="hidden items-center gap-2 text-xs">
           <span id="user-name" class="font-semibold text-slate-800"></span>
-          <span id="user-role" class="rounded-full bg-sky-100 px-2.5 py-0.5 font-semibold uppercase text-sky-900"></span>
+          <span
+            id="user-role"
+            class="rounded-full bg-blue-50 px-2.5 py-1 font-semibold uppercase text-blue-700"
+          ></span>
           <button
             id="logout-btn"
             type="button"
-            class="rounded border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-800 hover:bg-slate-100"
+            class="inline-flex min-h-[48px] items-center rounded-lg border border-slate-300 bg-white px-4 font-semibold text-slate-800 hover:bg-slate-100"
           >
             Sign Out
           </button>
@@ -40,11 +51,11 @@
       <!-- Sign-In View -->
       <section
         id="login-section"
-        class="mx-auto max-w-md rounded-lg border border-slate-200 bg-white p-6 shadow-sm"
+        class="mx-auto max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
       >
-        <h1 class="mb-1 text-xl font-bold text-slate-900">Staff & Admin Sign In</h1>
-        <p class="mb-5 text-xs text-slate-600">
-          Access is enforced by Supabase Auth and PostgreSQL Row-Level Security.
+        <h1 class="mb-1 text-xl font-bold text-slate-900">Newsroom Sign In</h1>
+        <p class="mb-5 text-sm text-slate-600">
+          Authorized access for Infonnect staff, editors, and administrators.
         </p>
 
         <form id="login-form" class="space-y-4">
@@ -57,7 +68,7 @@
               type="email"
               required
               autocomplete="email"
-              class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+              class="min-h-[48px] w-full rounded-lg border border-slate-300 px-3 py-2 text-base"
             />
           </div>
 
@@ -70,15 +81,15 @@
               type="password"
               required
               autocomplete="current-password"
-              class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+              class="min-h-[48px] w-full rounded-lg border border-slate-300 px-3 py-2 text-base"
             />
           </div>
 
-          <p id="login-error" class="hidden text-xs font-medium text-red-700" role="alert"></p>
+          <p id="login-error" class="hidden text-sm font-medium text-red-700" role="alert"></p>
 
           <button
             type="submit"
-            class="w-full rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+            class="inline-flex min-h-[48px] w-full items-center justify-center rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
           >
             Sign In
           </button>
@@ -87,23 +98,32 @@
 
       <!-- Authenticated Workspace -->
       <div id="cms-workspace" class="hidden space-y-8">
-        <!-- Article Editor -->
-        <section class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-          <div class="mb-4 flex items-center justify-between">
+        <!-- Editorial Compose Form -->
+        <section class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm">
+          <div class="mb-4 flex items-center justify-between gap-2">
             <h2 id="editor-heading" class="text-lg font-bold text-slate-900">
-              Compose Article
+              Compose Story
             </h2>
             <button
               id="reset-form-btn"
               type="button"
-              class="hidden rounded border border-slate-300 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+              class="hidden min-h-[48px] rounded-lg border border-slate-300 px-4 text-xs font-semibold text-slate-700 hover:bg-slate-100"
             >
               Cancel Edit
             </button>
           </div>
 
+          <div
+            id="review-notes-banner"
+            class="mb-4 hidden rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950"
+          >
+            <p class="font-semibold">Changes Requested</p>
+            <p id="review-notes-text" class="mt-1 text-amber-900"></p>
+          </div>
+
           <form id="article-form" class="grid gap-4 sm:grid-cols-2">
             <input id="edit-article-id" type="hidden" />
+            <input id="edit-article-slug" type="hidden" />
 
             <div class="sm:col-span-2">
               <label for="art-title" class="mb-1 block text-xs font-semibold text-slate-700">
@@ -114,7 +134,7 @@
                 type="text"
                 required
                 minlength="3"
-                class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+                class="min-h-[48px] w-full rounded-lg border border-slate-300 px-3 py-2 text-base"
               />
             </div>
 
@@ -124,7 +144,7 @@
               </label>
               <select
                 id="art-category"
-                class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+                class="min-h-[48px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base"
               ></select>
             </div>
 
@@ -135,52 +155,74 @@
               <input
                 id="art-tags"
                 type="text"
-                placeholder="economy, iloilo, policy"
-                class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+                placeholder="campus, technology, policy"
+                class="min-h-[48px] w-full rounded-lg border border-slate-300 px-3 py-2 text-base"
               />
             </div>
 
             <div class="sm:col-span-2">
               <label for="art-excerpt" class="mb-1 block text-xs font-semibold text-slate-700">
-                Summary / Excerpt
+                Lead Summary
               </label>
               <input
                 id="art-excerpt"
                 type="text"
                 maxlength="240"
-                class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+                class="min-h-[48px] w-full rounded-lg border border-slate-300 px-3 py-2 text-base"
               />
             </div>
 
             <div class="sm:col-span-2">
               <label for="art-content" class="mb-1 block text-xs font-semibold text-slate-700">
-                Article Body *
+                Story Body *
               </label>
               <textarea
                 id="art-content"
                 required
-                rows="7"
-                class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+                rows="8"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-base"
               ></textarea>
             </div>
 
-            <div class="sm:col-span-2">
-              <label for="art-image" class="mb-1 block text-xs font-semibold text-slate-700">
-                Cover Image (auto-compressed to &lt;150KB WebP before upload)
-              </label>
-              <input
-                id="art-image"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                class="block w-full text-xs text-slate-700"
+            <!-- Real Photo Upload Pipeline -->
+            <div class="sm:col-span-2 rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-3">
+              <div>
+                <label for="art-image" class="mb-1 block text-xs font-semibold text-slate-700">
+                  Cover Photo (compressed to &lt;150 KB WebP before upload)
+                </label>
+                <input
+                  id="art-image"
+                  type="file"
+                  accept="image/*"
+                  class="block min-h-[48px] w-full text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-900 file:px-4 file:py-2.5 file:text-xs file:font-semibold file:text-white hover:file:bg-slate-800"
+                />
+                <p id="image-status" class="mt-1 text-xs text-slate-600"></p>
+              </div>
+
+              <img
+                id="art-image-preview"
+                alt="Cover photo preview"
+                class="hidden max-h-56 w-full rounded-lg bg-slate-900 object-cover"
               />
-              <p id="image-status" class="mt-1 text-xs text-slate-500"></p>
+
+              <div>
+                <label for="art-image-alt" class="mb-1 block text-xs font-semibold text-slate-700">
+                  Photo Caption / Alt Text (required when uploading a cover photo)
+                </label>
+                <input
+                  id="art-image-alt"
+                  type="text"
+                  maxlength="200"
+                  placeholder="Describe what the photo shows..."
+                  class="min-h-[48px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base"
+                />
+              </div>
             </div>
 
-            <div id="admin-breaking-wrap" class="hidden sm:col-span-2 flex items-center gap-2">
-              <input id="art-breaking" type="checkbox" class="h-4 w-4" />
-              <label for="art-breaking" class="text-xs font-semibold text-slate-700">
-                Mark as Breaking News (when publishing)
+            <div id="moderator-breaking-wrap" class="hidden sm:col-span-2 flex items-center gap-3">
+              <input id="art-breaking" type="checkbox" class="h-5 w-5 rounded border-slate-300" />
+              <label for="art-breaking" class="text-sm font-medium text-slate-700">
+                Feature as Breaking News when publishing
               </label>
             </div>
 
@@ -188,15 +230,14 @@
               <button
                 id="save-draft-btn"
                 type="submit"
-                data-status="draft"
-                class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-100"
+                class="inline-flex min-h-[48px] items-center rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-900 hover:bg-slate-100"
               >
                 Save Draft
               </button>
               <button
                 id="submit-review-btn"
                 type="button"
-                class="rounded-md bg-sky-700 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-800"
+                class="inline-flex min-h-[48px] items-center rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white hover:bg-blue-700"
               >
                 Submit for Review
               </button>
@@ -204,14 +245,14 @@
           </form>
         </section>
 
-        <!-- Articles Table -->
-        <section class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 class="mb-4 text-lg font-bold text-slate-900">Articles</h2>
+        <!-- Stories Table -->
+        <section class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm">
+          <h2 class="mb-4 text-lg font-bold text-slate-900">Stories</h2>
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
               <thead class="border-b border-slate-200 text-slate-600 uppercase">
                 <tr>
-                  <th class="py-2 pr-4">Title</th>
+                  <th class="py-2 pr-4">Headline</th>
                   <th class="py-2 pr-4">Category</th>
                   <th class="py-2 pr-4">Status</th>
                   <th class="py-2 pr-4">Updated</th>
@@ -223,15 +264,49 @@
           </div>
         </section>
 
+        <!-- Review Notes Panel (Editors & Admins) -->
+        <section
+          id="review-modal"
+          class="hidden rounded-xl border border-amber-200 bg-white p-5 sm:p-6 shadow-sm"
+        >
+          <h2 class="mb-1 text-lg font-bold text-slate-900">Request Changes</h2>
+          <p id="review-target-title" class="mb-3 text-sm text-slate-600"></p>
+          <label for="review-notes-input" class="mb-1 block text-xs font-semibold text-slate-700">
+            Review Notes *
+          </label>
+          <textarea
+            id="review-notes-input"
+            rows="3"
+            placeholder="Specify required edits, source checks, or headline adjustments..."
+            class="mb-3 w-full rounded-lg border border-slate-300 px-3 py-2 text-base"
+          ></textarea>
+          <div class="flex flex-wrap gap-2">
+            <button
+              id="confirm-request-changes-btn"
+              type="button"
+              class="inline-flex min-h-[48px] items-center rounded-lg bg-amber-600 px-5 text-sm font-semibold text-white hover:bg-amber-700"
+            >
+              Send Back with Notes
+            </button>
+            <button
+              id="cancel-request-changes-btn"
+              type="button"
+              class="inline-flex min-h-[48px] items-center rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-800 hover:bg-slate-100"
+            >
+              Cancel
+            </button>
+          </div>
+        </section>
+
         <!-- Admin-Only Management Panels -->
         <section id="admin-panel" class="hidden grid gap-6 lg:grid-cols-2">
-          <div class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 class="mb-4 text-lg font-bold text-slate-900">Staff Roles</h2>
+          <div class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm">
+            <h2 class="mb-4 text-lg font-bold text-slate-900">Staff Roles & Access</h2>
             <div id="profiles-list" class="space-y-3 text-xs"></div>
           </div>
 
-          <div class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 class="mb-4 text-lg font-bold text-slate-900">Immutable Audit Logs</h2>
+          <div class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm">
+            <h2 class="mb-4 text-lg font-bold text-slate-900">Audit Logs</h2>
             <div id="audit-logs-list" class="max-h-80 space-y-2 overflow-y-auto text-xs"></div>
           </div>
         </section>
@@ -239,8 +314,13 @@
     </main>
 
     <script type="module">
-      import { INFONNECT_CONFIG } from "/assets/js/config.js";
-      import { checkAccess, signIn, signOut } from "/assets/js/auth.js";
+      import {
+        canModerate,
+        checkAccess,
+        isAdmin as checkIsAdmin,
+        signIn,
+        signOut,
+      } from "/assets/js/auth.js";
       import { compressToWebP } from "/assets/js/image-compress.js";
       import {
         approveAndPublishArticle,
@@ -249,35 +329,77 @@
         deleteArticle,
         fetchAllProfiles,
         fetchAuditLogs,
+        fetchCategories,
         fetchEditorArticles,
+        generateUniqueSlug,
+        requestArticleChanges,
+        setUserActiveStatus,
         submitArticleForReview,
         updateArticle,
         updateUserRole,
         uploadArticleImage,
       } from "/assets/js/db.js";
-      import { formatDate, showToast, slugify } from "/assets/js/ui.js";
+      import {
+        attachOfflineImageFallback,
+        formatCategoryLabel,
+        formatDate,
+        showToast,
+      } from "/assets/js/ui.js";
 
       const loginSection = document.getElementById("login-section");
       const cmsWorkspace = document.getElementById("cms-workspace");
       const userBar = document.getElementById("user-bar");
       const articleForm = document.getElementById("article-form");
       const editIdInput = document.getElementById("edit-article-id");
+      const editSlugInput = document.getElementById("edit-article-slug");
       const categorySelect = document.getElementById("art-category");
+      const imageInput = document.getElementById("art-image");
+      const imagePreview = document.getElementById("art-image-preview");
+      const imageAltInput = document.getElementById("art-image-alt");
+      const imageStatus = document.getElementById("image-status");
       const articlesTbody = document.getElementById("articles-tbody");
+      const reviewModal = document.getElementById("review-modal");
+      const reviewNotesBanner = document.getElementById("review-notes-banner");
       const adminPanel = document.getElementById("admin-panel");
-      const adminBreakingWrap = document.getElementById("admin-breaking-wrap");
+      const moderatorBreakingWrap = document.getElementById("moderator-breaking-wrap");
       const resetFormBtn = document.getElementById("reset-form-btn");
+
+      const DEFAULT_CATEGORIES = [
+        { slug: "general", name: "General News" },
+        { slug: "tech", name: "Tech & Innovation" },
+        { slug: "opinion", name: "Editorial & Opinion" },
+        { slug: "announcements", name: "Announcements" },
+      ];
 
       let currentUser = null;
       let currentProfile = null;
-      let cachedArticles = [];
+      let currentPreviewUrl = null;
+      let hasExistingCover = false;
+      let reviewTargetArticle = null;
 
-      function populateCategories() {
+      attachOfflineImageFallback(imagePreview);
+
+      function revokePreviewUrl() {
+        if (currentPreviewUrl) {
+          URL.revokeObjectURL(currentPreviewUrl);
+          currentPreviewUrl = null;
+        }
+      }
+
+      async function populateCategories() {
+        let list = DEFAULT_CATEGORIES;
+        try {
+          const dbCats = await fetchCategories();
+          if (dbCats.length) list = dbCats;
+        } catch {
+          // Fallback to default category slugs
+        }
+
         categorySelect.replaceChildren();
-        for (const cat of INFONNECT_CONFIG.categories) {
+        for (const cat of list) {
           const opt = document.createElement("option");
-          opt.value = cat;
-          opt.textContent = cat;
+          opt.value = cat.slug;
+          opt.textContent = cat.name;
           categorySelect.appendChild(opt);
         }
       }
@@ -285,20 +407,49 @@
       function resetEditorForm() {
         articleForm.reset();
         editIdInput.value = "";
-        document.getElementById("editor-heading").textContent = "Compose Article";
-        document.getElementById("image-status").textContent = "";
+        editSlugInput.value = "";
+        hasExistingCover = false;
+        revokePreviewUrl();
+        imagePreview.classList.add("hidden");
+        imagePreview.removeAttribute("src");
+        imageStatus.textContent = "";
+        reviewNotesBanner.classList.add("hidden");
+        document.getElementById("editor-heading").textContent = "Compose Story";
         resetFormBtn.classList.add("hidden");
       }
 
       function fillEditorForm(article) {
+        revokePreviewUrl();
         editIdInput.value = article.id;
+        editSlugInput.value = article.slug || "";
         document.getElementById("art-title").value = article.title;
-        document.getElementById("art-category").value = article.category || "General";
+        document.getElementById("art-category").value =
+          article.category_slug || "general";
         document.getElementById("art-tags").value = (article.tags || []).join(", ");
         document.getElementById("art-excerpt").value = article.excerpt || "";
         document.getElementById("art-content").value = article.content || "";
         document.getElementById("art-breaking").checked = Boolean(article.is_breaking);
-        document.getElementById("editor-heading").textContent = "Edit Article";
+        imageAltInput.value = article.cover_image_alt || "";
+
+        if (article.cover_image_url) {
+          hasExistingCover = true;
+          imagePreview.src = article.cover_image_url;
+          imagePreview.classList.remove("hidden");
+          imageStatus.textContent = "Current cover photo attached. Upload a new file to replace it.";
+        } else {
+          hasExistingCover = false;
+          imagePreview.classList.add("hidden");
+          imageStatus.textContent = "";
+        }
+
+        if (article.status === "changes_requested" && article.review_notes) {
+          document.getElementById("review-notes-text").textContent = article.review_notes;
+          reviewNotesBanner.classList.remove("hidden");
+        } else {
+          reviewNotesBanner.classList.add("hidden");
+        }
+
+        document.getElementById("editor-heading").textContent = "Edit Story";
         resetFormBtn.classList.remove("hidden");
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
@@ -307,14 +458,15 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.textContent = label;
-        btn.className = className;
+        btn.className = `inline-flex min-h-[40px] items-center rounded-lg px-3 py-1.5 text-xs font-semibold ${className}`;
         btn.addEventListener("click", onClick);
         return btn;
       }
 
       function renderArticlesTable(articles) {
         articlesTbody.replaceChildren();
-        const isAdmin = currentProfile.role === "admin";
+        const isMod = canModerate(currentProfile);
+        const isAdminUser = checkIsAdmin(currentProfile);
 
         for (const article of articles) {
           const tr = document.createElement("tr");
@@ -325,47 +477,59 @@
 
           const tdCat = document.createElement("td");
           tdCat.className = "py-3 pr-4 text-slate-600";
-          tdCat.textContent = article.category;
+          tdCat.textContent = formatCategoryLabel(article.category_slug);
 
           const tdStatus = document.createElement("td");
           tdStatus.className = "py-3 pr-4";
           const pill = document.createElement("span");
-          pill.className =
-            "rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold uppercase text-slate-800";
+          const statusStyles = {
+            published: "bg-emerald-100 text-emerald-900",
+            in_review: "bg-blue-100 text-blue-900",
+            changes_requested: "bg-amber-100 text-amber-900",
+            archived: "bg-slate-200 text-slate-700",
+            draft: "bg-slate-100 text-slate-800",
+          };
+          pill.className = `rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase ${
+            statusStyles[article.status] || statusStyles.draft
+          }`;
           pill.textContent = article.status.replace("_", " ");
           tdStatus.appendChild(pill);
 
           const tdUpdated = document.createElement("td");
-          tdUpdated.className = "py-3 pr-4 text-slate-500";
+          tdUpdated.className = "py-3 pr-4 text-slate-500 whitespace-nowrap";
           tdUpdated.textContent = formatDate(article.updated_at);
 
           const tdActions = document.createElement("td");
           tdActions.className = "py-3 flex flex-wrap gap-1.5";
 
           const canEdit =
-            isAdmin ||
+            isMod ||
             (article.author_id === currentUser.id &&
-              ["draft", "in_review"].includes(article.status));
+              ["draft", "in_review", "changes_requested"].includes(article.status));
 
           if (canEdit) {
             tdActions.appendChild(
               makeActionButton(
                 "Edit",
-                "rounded border border-slate-300 px-2 py-1 hover:bg-slate-100",
+                "border border-slate-300 bg-white text-slate-800 hover:bg-slate-100",
                 () => fillEditorForm(article)
               )
             );
           }
 
-          if (!isAdmin && article.status === "draft" && article.author_id === currentUser.id) {
+          if (
+            !isMod &&
+            ["draft", "changes_requested"].includes(article.status) &&
+            article.author_id === currentUser.id
+          ) {
             tdActions.appendChild(
               makeActionButton(
                 "Submit",
-                "rounded bg-sky-700 px-2 py-1 text-white hover:bg-sky-800",
+                "bg-blue-600 text-white hover:bg-blue-700",
                 async () => {
                   try {
                     await submitArticleForReview(article.id);
-                    showToast("Submitted for admin review.", "success");
+                    showToast("Submitted for editorial review.", "success");
                     await refreshWorkspace();
                   } catch (err) {
                     showToast(err.message || "Submit failed.", "error");
@@ -375,16 +539,16 @@
             );
           }
 
-          if (isAdmin && article.status !== "published") {
+          if (isMod && article.status !== "published") {
             tdActions.appendChild(
               makeActionButton(
                 "Approve & Publish",
-                "rounded bg-emerald-700 px-2 py-1 text-white hover:bg-emerald-800",
+                "bg-emerald-700 text-white hover:bg-emerald-800",
                 async () => {
                   try {
                     const isBreaking = document.getElementById("art-breaking").checked;
                     await approveAndPublishArticle(article, { isBreaking });
-                    showToast("Article signed (SHA-256) and published.", "success");
+                    showToast("Story signed and published.", "success");
                     await refreshWorkspace();
                   } catch (err) {
                     showToast(err.message || "Publish failed.", "error");
@@ -394,15 +558,33 @@
             );
           }
 
-          if (isAdmin && article.status === "published") {
+          if (isMod && ["in_review", "draft"].includes(article.status)) {
+            tdActions.appendChild(
+              makeActionButton(
+                "Request Changes",
+                "bg-amber-600 text-white hover:bg-amber-700",
+                () => {
+                  reviewTargetArticle = article;
+                  document.getElementById("review-target-title").textContent =
+                    article.title;
+                  document.getElementById("review-notes-input").value =
+                    article.review_notes || "";
+                  reviewModal.classList.remove("hidden");
+                  reviewModal.scrollIntoView({ behavior: "smooth" });
+                }
+              )
+            );
+          }
+
+          if (isMod && article.status === "published") {
             tdActions.appendChild(
               makeActionButton(
                 "Archive",
-                "rounded bg-amber-700 px-2 py-1 text-white hover:bg-amber-800",
+                "bg-amber-700 text-white hover:bg-amber-800",
                 async () => {
                   try {
                     await archiveArticle(article.id);
-                    showToast("Article archived.", "info");
+                    showToast("Story archived.", "info");
                     await refreshWorkspace();
                   } catch (err) {
                     showToast(err.message || "Archive failed.", "error");
@@ -412,16 +594,19 @@
             );
           }
 
-          if (isAdmin || (article.author_id === currentUser.id && article.status === "draft")) {
+          if (
+            isAdminUser ||
+            (article.author_id === currentUser.id && article.status === "draft")
+          ) {
             tdActions.appendChild(
               makeActionButton(
                 "Delete",
-                "rounded bg-red-700 px-2 py-1 text-white hover:bg-red-800",
+                "bg-red-700 text-white hover:bg-red-800",
                 async () => {
-                  if (!window.confirm("Delete this article permanently?")) return;
+                  if (!window.confirm("Delete this story permanently?")) return;
                   try {
                     await deleteArticle(article.id);
-                    showToast("Article deleted.", "info");
+                    showToast("Story deleted.", "info");
                     await refreshWorkspace();
                   } catch (err) {
                     showToast(err.message || "Delete failed.", "error");
@@ -449,15 +634,27 @@
 
         for (const p of profiles) {
           const row = document.createElement("div");
-          row.className = "flex items-center justify-between border-b border-slate-100 pb-2";
+          row.className = "flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2";
 
-          const info = document.createElement("span");
-          info.className = "font-medium text-slate-800";
-          info.textContent = p.full_name;
+          const info = document.createElement("div");
+          const name = document.createElement("span");
+          name.className = "font-semibold text-slate-800";
+          name.textContent = p.full_name;
+          info.appendChild(name);
+
+          if (!p.is_active) {
+            const suspended = document.createElement("span");
+            suspended.className = "ml-2 rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-semibold text-red-800";
+            suspended.textContent = "Suspended";
+            info.appendChild(suspended);
+          }
+
+          const controls = document.createElement("div");
+          controls.className = "flex items-center gap-2";
 
           const select = document.createElement("select");
-          select.className = "rounded border border-slate-300 px-2 py-1 text-xs";
-          for (const role of ["staffer", "admin"]) {
+          select.className = "min-h-[40px] rounded-lg border border-slate-300 bg-white px-2 text-xs";
+          for (const role of ["staffer", "editor", "admin"]) {
             const opt = document.createElement("option");
             opt.value = role;
             opt.textContent = role;
@@ -474,21 +671,57 @@
             }
           });
 
-          row.append(info, select);
+          const toggleBtn = makeActionButton(
+            p.is_active ? "Suspend" : "Restore",
+            p.is_active
+              ? "border border-slate-300 text-slate-700 hover:bg-slate-100"
+              : "bg-emerald-700 text-white hover:bg-emerald-800",
+            async () => {
+              try {
+                await setUserActiveStatus(p.id, !p.is_active);
+                showToast(
+                  `${p.full_name} ${p.is_active ? "suspended" : "restored"}.`,
+                  "info"
+                );
+                await renderAdminPanels();
+              } catch (err) {
+                showToast(err.message || "Account update failed.", "error");
+              }
+            }
+          );
+
+          controls.append(select, toggleBtn);
+          row.append(info, controls);
           profilesList.appendChild(row);
         }
 
         for (const log of logs) {
           const item = document.createElement("div");
-          item.className = "rounded border border-slate-100 bg-slate-50 p-2";
+          item.className = "rounded-lg border border-slate-100 bg-slate-50 p-2.5";
           item.textContent = `[${formatDate(log.created_at)}] ${log.action} (${log.entity_type}: ${log.entity_id})`;
           logsList.appendChild(item);
         }
       }
 
+      imageInput.addEventListener("change", () => {
+        revokePreviewUrl();
+        const file = imageInput.files?.[0];
+        if (!file) {
+          if (!hasExistingCover) imagePreview.classList.add("hidden");
+          imageStatus.textContent = "";
+          return;
+        }
+        currentPreviewUrl = URL.createObjectURL(file);
+        imagePreview.src = currentPreviewUrl;
+        imagePreview.classList.remove("hidden");
+        imageStatus.textContent = `Ready to compress and upload (${Math.round(
+          file.size / 1024
+        )} KB original). Add alt text below.`;
+      });
+
       async function saveArticle(targetStatus) {
         const title = document.getElementById("art-title").value.trim();
-        const category = document.getElementById("art-category").value;
+        const categorySlug = document.getElementById("art-category").value;
         const tags = document
           .getElementById("art-tags")
           .value.split(",")
@@ -496,31 +729,50 @@
           .filter(Boolean);
         const excerpt = document.getElementById("art-excerpt").value.trim();
         const content = document.getElementById("art-content").value.trim();
+        const coverImageAlt = imageAltInput.value.trim();
 
         if (title.length < 3 || !content) {
-          showToast("Headline (min 3 chars) and body are required.", "warning");
+          showToast("Headline (min 3 chars) and story body are required.", "warning");
           return;
         }
 
-        let coverImageUrl;
-        const fileInput = document.getElementById("art-image");
-        if (fileInput.files && fileInput.files[0]) {
-          document.getElementById("image-status").textContent =
-            "Compressing to WebP...";
-          const compressed = await compressToWebP(fileInput.files[0]);
-          document.getElementById("image-status").textContent = `Compressed to ${Math.round(
-            compressed.compressedBytes / 1024
-          )} KB WebP. Uploading...`;
-          coverImageUrl = await uploadArticleImage(compressed.file, currentUser.id);
+        const selectedFile = imageInput.files?.[0];
+        if (selectedFile && !coverImageAlt) {
+          showToast("Please add photo caption / alt text for the cover photo.", "warning");
+          imageAltInput.focus();
+          return;
         }
 
         const editingId = editIdInput.value;
+        const articleSlug = editingId && editSlugInput.value
+          ? editSlugInput.value
+          : generateUniqueSlug(title);
+
+        let coverImageUrl;
+        if (selectedFile) {
+          imageStatus.textContent = "Compressing to WebP...";
+          const compressed = await compressToWebP(selectedFile, {
+            slug: articleSlug,
+            maxWidth: 1200,
+          });
+          imageStatus.textContent = `Compressed to ${Math.round(
+            compressed.compressedBytes / 1024
+          )} KB WebP. Uploading...`;
+          coverImageUrl = await uploadArticleImage(
+            compressed.file,
+            currentUser.id,
+            articleSlug
+          );
+          imageStatus.textContent = "Cover photo uploaded.";
+        }
+
         const payload = {
           title,
-          category,
+          category_slug: categorySlug,
           tags,
           excerpt,
           content,
+          cover_image_alt: coverImageAlt,
           status: targetStatus,
         };
         if (coverImageUrl) {
@@ -529,14 +781,14 @@
 
         if (editingId) {
           await updateArticle(editingId, payload);
-          showToast("Article updated.", "success");
+          showToast("Story updated.", "success");
         } else {
-          payload.slug = slugify(title);
+          payload.slug = articleSlug;
           payload.author_id = currentUser.id;
           await createArticle(payload);
           showToast(
             targetStatus === "in_review"
-              ? "Article submitted for review."
+              ? "Story submitted for editorial review."
               : "Draft saved.",
             "success"
           );
@@ -547,9 +799,9 @@
       }
 
       async function refreshWorkspace() {
-        cachedArticles = await fetchEditorArticles();
-        renderArticlesTable(cachedArticles);
-        if (currentProfile.role === "admin") {
+        const articles = await fetchEditorArticles();
+        renderArticlesTable(articles);
+        if (checkIsAdmin(currentProfile)) {
           await renderAdminPanels();
         }
       }
@@ -566,9 +818,8 @@
         document.getElementById("user-name").textContent = currentProfile.full_name;
         document.getElementById("user-role").textContent = currentProfile.role;
 
-        const isAdmin = currentProfile.role === "admin";
-        adminPanel.classList.toggle("hidden", !isAdmin);
-        adminBreakingWrap.classList.toggle("hidden", !isAdmin);
+        adminPanel.classList.toggle("hidden", !checkIsAdmin(currentProfile));
+        moderatorBreakingWrap.classList.toggle("hidden", !canModerate(currentProfile));
 
         refreshWorkspace();
       }
@@ -611,11 +862,34 @@
         }
       });
 
+      document
+        .getElementById("confirm-request-changes-btn")
+        .addEventListener("click", async () => {
+          if (!reviewTargetArticle) return;
+          const notes = document.getElementById("review-notes-input").value.trim();
+          try {
+            await requestArticleChanges(reviewTargetArticle.id, notes);
+            showToast("Returned to author with review notes.", "success");
+            reviewTargetArticle = null;
+            reviewModal.classList.add("hidden");
+            await refreshWorkspace();
+          } catch (err) {
+            showToast(err.message || "Could not request changes.", "error");
+          }
+        });
+
+      document
+        .getElementById("cancel-request-changes-btn")
+        .addEventListener("click", () => {
+          reviewTargetArticle = null;
+          reviewModal.classList.add("hidden");
+        });
+
       resetFormBtn.addEventListener("click", resetEditorForm);
 
-      populateCategories();
+      await populateCategories();
 
-      const existingAuth = await checkAccess(["staffer", "admin"]);
+      const existingAuth = await checkAccess(["staffer", "editor", "admin"]);
       if (existingAuth) {
         showAuthenticatedUI(existingAuth);
       }

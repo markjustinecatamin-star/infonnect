@@ -42,6 +42,15 @@ function canvasToWebPBlob(canvas, quality) {
   });
 }
 
+function sanitizeBaseName(value) {
+  return String(value ?? "cover")
+    .toLowerCase()
+    .replace(/\.[^.]+$/, "")
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 64) || "cover";
+}
+
 /**
  * Compresses a JPEG, PNG, or WebP File into a WebP File under targetMaxBytes.
  */
@@ -50,8 +59,9 @@ export async function compressToWebP(file, options = {}) {
     throw new Error("Please select a valid JPEG, PNG, or WebP image.");
   }
 
-  const maxBytes = options.maxBytes ?? INFONNECT_CONFIG.maxImageBytes;
+  const maxBytes = options.maxBytes ?? INFONNECT_CONFIG.maxImageBytes ?? 150 * 1024;
   const maxWidth = options.maxWidth ?? 1200;
+  const baseName = sanitizeBaseName(options.slug || file.name);
 
   const img = await loadImage(file);
   const scale = img.naturalWidth > maxWidth ? maxWidth / img.naturalWidth : 1;
@@ -90,10 +100,7 @@ export async function compressToWebP(file, options = {}) {
     throw new Error("Image compression produced an empty result.");
   }
 
-  const baseName = file.name
-    .replace(/\.[^.]+$/, "")
-    .replace(/[^a-zA-Z0-9_-]/g, "-");
-  const compressedFile = new File([blob], `${baseName}-${Date.now()}.webp`, {
+  const compressedFile = new File([blob], `${Date.now()}-${baseName}.webp`, {
     type: "image/webp",
     lastModified: Date.now(),
   });

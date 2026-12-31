@@ -1,5 +1,5 @@
 /**
- * Infonnect — Authentication & Role-Based Session Guard
+ * Infonnect — Authentication & Role-Based Session Guard (v2.1)
  *
  * UI guards only control what the browser renders; real authorization is
  * enforced server-side by PostgreSQL Row-Level Security (RLS) in schema.sql.
@@ -8,13 +8,21 @@
 
 import { supabase } from "./config.js";
 
+const PROFILE_SELECT = "id, full_name, role, bio, avatar_url, is_active, created_at";
+
 export async function signIn(email, password) {
   const { data, error } = await supabase.auth.signInWithPassword({
     email: String(email ?? "").trim(),
     password: String(password ?? ""),
   });
   if (error) throw error;
+
   const profile = await getCurrentProfile();
+  if (!profile || !profile.is_active) {
+    await supabase.auth.signOut();
+    throw new Error("Account is deactivated. Contact an Infonnect administrator.");
+  }
+
   return { session: data.session, user: data.user, profile };
 }
 
@@ -41,7 +49,7 @@ export async function getCurrentProfile() {
 
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, full_name, role, avatar_url, created_at")
+    .select(PROFILE_SELECT)
     .eq("id", user.id)
     .single();
 
@@ -50,10 +58,10 @@ export async function getCurrentProfile() {
 }
 
 /**
- * Verifies the user against the Supabase Auth server and checks allowed roles.
- * Returns null if unauthenticated or unauthorized.
+ * Verifies the user against Supabase Auth, confirms the account is active,
+ * and checks allowed roles. Returns null if unauthenticated, inactive, or unauthorized.
  */
-export async function checkAccess(allowedRoles = ["staffer", "admin"]) {
+export async function checkAccess(allowedRoles = ["staffer", "editor", "admin"]) {
   const {
     data: { user },
     error: userError,
@@ -62,15 +70,28 @@ export async function checkAccess(allowedRoles = ["staffer", "admin"]) {
 
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
-    .select("id, full_name, role, avatar_url, created_at")
+    .select(PROFILE_SELECT)
     .eq("id", user.id)
     .single();
 
-  if (profileError || !profile || !allowedRoles.includes(profile.role)) {
+  if (
+    profileError ||
+    !profile ||
+    !profile.is_active ||
+    !allowedRoles.includes(profile.role)
+  ) {
     return null;
   }
 
   return { user, profile };
+}
+
+export function canModerate(profile) {
+  return Boolean(profile?.is_active && ["editor", "admin"].includes(profile.role));
+}
+
+export function isAdmin(profile) {
+  return Boolean(profile?.is_active && profile.role === "admin");
 }
 
 export function onAuthStateChange(callback) {

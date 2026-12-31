@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 212 44" fill="none" role="img" aria-label="Infonnect">
+  <rect x="0" y="2" width="40" height="40" rx="10" fill="#0F172A" />
+  <rect x="9" y="10" width="7.5" height="24" rx="2.5" fill="#FFFFFF" />
+  <path d="M21 10H29C30.6569 10 32 11.3431 32 13V17.5C32 19.1569 30.6569 20.5 29 20.5H21V10Z" fill="#2563EB" />
+  <rect x="21" y="25" width="11" height="9" rx="2.5" fill="#3B82F6" />
+  <text x="52" y="30" fill="#0F172A" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, sans-serif" font-size="24" font-weight="800" letter-spacing="-0.03em">Infonnect</text>
+</svg>
