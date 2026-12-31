@@ -7,3 +7,17 @@ README.md
 schema.sql
 scripts
 wrangler.jsonc
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example
+/_worker.js
+/_routes.json
+/functions
+node_modules
+.DS_Store
+.npmrc
+.env.example 
