@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Infonnect — Offline-First News Portal</title>
+    <meta
+      name="description"
+      content="Fast, reliable, offline-first news dissemination built for low-bandwidth and zero-connectivity reading."
+    />
+    <meta property="og:title" content="Infonnect — Offline-First News Portal" />
+    <meta
+      property="og:description"
+      content="Read verified, lightweight news even when you are offline."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0f172a" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="stylesheet" href="/assets/css/styles.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header class="border-b border-slate-200 bg-white sticky top-0 z-30">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <div class="flex items-center gap-3">
+          <a href="/index.html" class="text-2xl font-extrabold tracking-tight text-slate-900">
+            Infonnect
+          </a>
+          <span id="network-status-badge" aria-live="polite">Online</span>
+        </div>
+
+        <nav aria-label="Primary" class="flex items-center gap-3">
+          <div id="a11y-controls" class="flex items-center gap-2">
+            <button
+              id="toggle-contrast"
+              type="button"
+              aria-pressed="false"
+              class="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-800 hover:bg-slate-100"
+            >
+              Contrast
+            </button>
+            <button
+              id="toggle-dyslexia"
+              type="button"
+              aria-pressed="false"
+              class="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-800 hover:bg-slate-100"
+            >
+              Dyslexia Font
+            </button>
+          </div>
+          <a
+            href="/dashboard.html"
+            class="rounded-md bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
+          >
+            Staff Portal
+          </a>
+        </nav>
+      </div>
+
+      <div class="border-t border-slate-100 bg-slate-50">
+        <nav
+          id="category-nav"
+          aria-label="News categories"
+          class="mx-auto flex max-w-6xl gap-2 overflow-x-auto px-4 py-2 text-xs font-semibold"
+        ></nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+      <section id="breaking-section" class="mb-8 hidden" aria-label="Breaking news">
+        <div id="breaking-container" class="rounded-lg border-l-4 border-red-700 bg-white p-5 shadow-sm"></div>
+      </section>
+
+      <section aria-labelledby="latest-heading">
+        <div class="mb-4 flex items-center justify-between">
+          <h1 id="latest-heading" class="text-xl font-bold text-slate-900">
+            Latest Headlines
+          </h1>
+          <span id="cache-note" class="text-xs text-slate-500">
+            Top 15 stories cached for offline reading
+          </span>
+        </div>
+
+        <div id="feed-status" class="mb-4 text-sm text-slate-600" role="status">
+          Loading latest articles...
+        </div>
+
+        <div id="articles-grid" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
+      </section>
+    </main>
+
+    <footer class="border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500">
+      <p>Infonnect — Verified, Offline-First News Dissemination.</p>
+    </footer>
+
+    <script type="module">
+      import { INFONNECT_CONFIG } from "/assets/js/config.js";
+      import { fetchPublishedArticles } from "/assets/js/db.js";
+      import {
+        createArticleCardElement,
+        formatDate,
+        initAccessibilityControls,
+        initNetworkBadge,
+        showToast,
+      } from "/assets/js/ui.js";
+
+      const categoryNav = document.getElementById("category-nav");
+      const articlesGrid = document.getElementById("articles-grid");
+      const feedStatus = document.getElementById("feed-status");
+      const breakingSection = document.getElementById("breaking-section");
+      const breakingContainer = document.getElementById("breaking-container");
+
+      let activeCategory = "All";
+
+      function registerServiceWorker() {
+        if ("serviceWorker" in navigator) {
+          navigator.serviceWorker.register("/sw.js").catch((err) => {
+            console.warn("Service worker registration skipped:", err);
+          });
+        }
+      }
+
+      function renderCategoryButtons() {
+        categoryNav.replaceChildren();
+        const categories = ["All", ...INFONNECT_CONFIG.categories];
+
+        for (const cat of categories) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = cat;
+          const isActive = cat === activeCategory;
+          btn.className = isActive
+            ? "whitespace-nowrap rounded-full bg-slate-900 px-3 py-1 text-white"
+            : "whitespace-nowrap rounded-full border border-slate-300 bg-white px-3 py-1 text-slate-700 hover:bg-slate-100";
+          btn.setAttribute("aria-pressed", String(isActive));
+          btn.addEventListener("click", () => {
+            activeCategory = cat;
+            renderCategoryButtons();
+            loadFeed();
+          });
+          categoryNav.appendChild(btn);
+        }
+      }
+
+      function renderBreaking(article) {
+        breakingContainer.replaceChildren();
+        if (!article) {
+          breakingSection.classList.add("hidden");
+          return;
+        }
+
+        const badge = document.createElement("span");
+        badge.className =
+          "mb-2 inline-block rounded bg-red-700 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-white";
+        badge.textContent = "Breaking News";
+
+        const title = document.createElement("h2");
+        title.className = "mb-2 text-2xl font-extrabold text-slate-900";
+        const link = document.createElement("a");
+        link.href = `/article.html?slug=${encodeURIComponent(article.slug || "")}`;
+        link.className = "hover:underline";
+        link.textContent = article.title;
+        title.appendChild(link);
+
+        const excerpt = document.createElement("p");
+        excerpt.className = "mb-2 text-sm text-slate-700";
+        excerpt.textContent = article.excerpt || article.content?.slice(0, 180) || "";
+
+        const meta = document.createElement("p");
+        meta.className = "text-xs text-slate-500";
+        meta.textContent = `${article.author?.full_name || "Infonnect Desk"} • ${formatDate(article.published_at)}`;
+
+        breakingContainer.append(badge, title, excerpt, meta);
+        breakingSection.classList.remove("hidden");
+      }
+
+      async function loadFeed() {
+        articlesGrid.replaceChildren();
+        feedStatus.textContent = "Loading latest articles...";
+
+        try {
+          const articles = await fetchPublishedArticles({
+            limit: INFONNECT_CONFIG.offlineArticleLimit,
+            category: activeCategory,
+          });
+
+          if (!articles.length) {
+            renderBreaking(null);
+            feedStatus.textContent = "No published articles found in this category.";
+            return;
+          }
+
+          const breaking = activeCategory === "All"
+            ? articles.find((a) => a.is_breaking)
+            : null;
+          renderBreaking(breaking);
+
+          const remaining = breaking
+            ? articles.filter((a) => a.id !== breaking.id)
+            : articles;
+
+          for (const article of remaining) {
+            articlesGrid.appendChild(createArticleCardElement(article));
+          }
+
+          feedStatus.textContent = `Showing ${articles.length} published article(s).`;
+        } catch (err) {
+          console.error("Failed to load articles:", err);
+          feedStatus.textContent = navigator.onLine
+            ? "Unable to load articles right now. Please check your connection."
+            : "Offline mode: no cached articles available for this category yet.";
+          showToast("Could not refresh feed.", "warning");
+        }
+      }
+
+      initNetworkBadge();
+      initAccessibilityControls();
+      registerServiceWorker();
+      renderCategoryButtons();
+      loadFeed();
+    </script>
+  </body>
+</html>

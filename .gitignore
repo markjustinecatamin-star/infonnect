@@ -1,0 +1,26 @@
+# Environment & secrets
+.env
+.env.*
+*.env
+*.pem
+*.key
+config.local.js
+
+# Generated build-time client config
+assets/js/env.js
+
+# Dependencies & caches
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# OS, editor & backup artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+dist/
+backups/
+coverage/
+.lighthouseci/

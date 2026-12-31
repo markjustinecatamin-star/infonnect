@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Article — Infonnect</title>
+    <meta name="theme-color" content="#0f172a" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="stylesheet" href="/assets/css/styles.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
+    <a href="#main-content" class="skip-link">Skip to article content</a>
+
+    <header class="border-b border-slate-200 bg-white sticky top-0 z-30">
+      <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <div class="flex items-center gap-3">
+          <a href="/index.html" class="text-xl font-extrabold tracking-tight text-slate-900">
+            ← Infonnect
+          </a>
+          <span id="network-status-badge" aria-live="polite">Online</span>
+        </div>
+
+        <div id="a11y-controls" class="flex items-center gap-2">
+          <button
+            id="toggle-contrast"
+            type="button"
+            aria-pressed="false"
+            class="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-800 hover:bg-slate-100"
+          >
+            Contrast
+          </button>
+          <button
+            id="toggle-dyslexia"
+            type="button"
+            aria-pressed="false"
+            class="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-800 hover:bg-slate-100"
+          >
+            Dyslexia Font
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="mx-auto w-full max-w-4xl flex-1 px-4 py-8">
+      <p id="article-status" class="text-sm text-slate-600" role="status">
+        Loading article...
+      </p>
+
+      <article id="article-view" class="hidden rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="mb-3 flex flex-wrap items-center gap-2 text-xs font-semibold">
+          <span id="article-category" class="uppercase tracking-wider text-sky-800"></span>
+          <span id="integrity-badge" class="rounded-full px-2.5 py-0.5"></span>
+        </div>
+
+        <h1 id="article-title" class="mb-3 text-3xl font-extrabold leading-tight text-slate-900"></h1>
+        <p id="article-excerpt" class="mb-4 text-lg text-slate-600"></p>
+
+        <div class="mb-6 flex flex-wrap items-center gap-3 border-b border-slate-100 pb-4 text-xs text-slate-500">
+          <span id="article-author" class="font-semibold text-slate-700"></span>
+          <span>•</span>
+          <time id="article-date"></time>
+        </div>
+
+        <img
+          id="article-cover"
+          alt=""
+          class="mb-6 hidden max-h-96 w-full rounded-lg object-cover bg-slate-200"
+        />
+
+        <div id="article-body" class="prose max-w-none text-base text-slate-800"></div>
+
+        <div id="article-tags" class="mt-8 flex flex-wrap gap-2"></div>
+
+        <details class="mt-6 rounded-md border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
+          <summary class="cursor-pointer font-semibold">
+            Cryptographic Verification Details (SHA-256)
+          </summary>
+          <p class="mt-2 break-all">
+            <strong>Stored Hash:</strong> <span id="hash-stored"></span>
+          </p>
+          <p class="mt-1 break-all">
+            <strong>Computed Hash:</strong> <span id="hash-computed"></span>
+          </p>
+        </details>
+      </article>
+
+      <section id="suggested-section" class="mt-10 hidden" aria-labelledby="suggested-heading">
+        <h2 id="suggested-heading" class="mb-4 text-lg font-bold text-slate-900">
+          Suggested Articles
+        </h2>
+        <div id="suggested-grid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+      </section>
+    </main>
+
+    <footer class="border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500">
+      <p>Infonnect — Verified, Offline-First News Dissemination.</p>
+    </footer>
+
+    <script type="module">
+      import { verifyArticleIntegrity } from "/assets/js/crypto.js";
+      import { fetchArticleBySlug, fetchSuggestedArticles } from "/assets/js/db.js";
+      import {
+        createArticleCardElement,
+        formatDate,
+        initAccessibilityControls,
+        initNetworkBadge,
+        renderSafeParagraphsInto,
+        sanitizeUrl,
+      } from "/assets/js/ui.js";
+
+      function injectSchemaOrg(article) {
+        const existing = document.getElementById("infonnect-jsonld");
+        if (existing) existing.remove();
+
+        const script = document.createElement("script");
+        script.id = "infonnect-jsonld";
+        script.type = "application/ld+json";
+
+        const schemaData = {
+          "@context": "https://schema.org",
+          "@type": "NewsArticle",
+          headline: article.title,
+          description: article.excerpt || article.content?.slice(0, 160) || "",
+          datePublished: article.published_at || article.created_at,
+          dateModified: article.updated_at || article.published_at,
+          author: {
+            "@type": "Person",
+            name: article.author?.full_name || "Infonnect Desk",
+          },
+          publisher: {
+            "@type": "Organization",
+            name: "Infonnect",
+          },
+        };
+
+        const safeCover = sanitizeUrl(article.cover_image_url);
+        if (safeCover) {
+          schemaData.image = [safeCover];
+        }
+
+        script.textContent = JSON.stringify(schemaData);
+        document.head.appendChild(script);
+      }
+
+      async function loadArticle() {
+        const params = new URLSearchParams(window.location.search);
+        const slug = params.get("slug");
+        const statusEl = document.getElementById("article-status");
+        const viewEl = document.getElementById("article-view");
+
+        if (!slug) {
+          statusEl.textContent = "No article specified.";
+          return;
+        }
+
+        try {
+          const article = await fetchArticleBySlug(slug);
+          if (!article) {
+            statusEl.textContent = "Article not found or no longer published.";
+            return;
+          }
+
+          document.title = `${article.title} — Infonnect`;
+          document.getElementById("article-category").textContent =
+            article.category || "General";
+          document.getElementById("article-title").textContent = article.title;
+          document.getElementById("article-excerpt").textContent =
+            article.excerpt || "";
+          document.getElementById("article-author").textContent =
+            article.author?.full_name || "Infonnect Desk";
+
+          const dateEl = document.getElementById("article-date");
+          dateEl.dateTime = article.published_at || article.created_at || "";
+          dateEl.textContent = formatDate(
+            article.published_at || article.created_at
+          );
+
+          const coverEl = document.getElementById("article-cover");
+          const safeCover = sanitizeUrl(article.cover_image_url);
+          if (safeCover) {
+            coverEl.src = safeCover;
+            coverEl.alt = article.title;
+            coverEl.classList.remove("hidden");
+          }
+
+          renderSafeParagraphsInto(
+            document.getElementById("article-body"),
+            article.content
+          );
+
+          const tagsEl = document.getElementById("article-tags");
+          tagsEl.replaceChildren();
+          for (const tag of article.tags ?? []) {
+            const chip = document.createElement("span");
+            chip.className =
+              "rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700";
+            chip.textContent = `#${tag}`;
+            tagsEl.appendChild(chip);
+          }
+
+          injectSchemaOrg(article);
+
+          // Verify SHA-256 content integrity client-side
+          const badgeEl = document.getElementById("integrity-badge");
+          try {
+            const { valid, storedHash, computedHash } =
+              await verifyArticleIntegrity(article);
+            document.getElementById("hash-stored").textContent =
+              storedHash || "None";
+            document.getElementById("hash-computed").textContent = computedHash;
+
+            if (valid) {
+              badgeEl.textContent = "SHA-256 Verified";
+              badgeEl.className =
+                "rounded-full bg-emerald-100 px-2.5 py-0.5 text-emerald-900";
+            } else {
+              badgeEl.textContent = storedHash
+                ? "Integrity Mismatch"
+                : "Unverified";
+              badgeEl.className =
+                "rounded-full bg-amber-100 px-2.5 py-0.5 text-amber-900";
+            }
+          } catch {
+            badgeEl.textContent = "Verification Unavailable";
+            badgeEl.className =
+              "rounded-full bg-slate-200 px-2.5 py-0.5 text-slate-800";
+          }
+
+          statusEl.classList.add("hidden");
+          viewEl.classList.remove("hidden");
+
+          // Suggested Articles engine
+          const suggested = await fetchSuggestedArticles(article, 3);
+          if (suggested.length) {
+            const suggestedGrid = document.getElementById("suggested-grid");
+            suggestedGrid.replaceChildren();
+            for (const item of suggested) {
+              suggestedGrid.appendChild(createArticleCardElement(item));
+            }
+            document
+              .getElementById("suggested-section")
+              .classList.remove("hidden");
+          }
+        } catch (err) {
+          console.error("Failed to load article:", err);
+          statusEl.textContent =
+            "Could not load this article. Please try again when online.";
+        }
+      }
+
+      initNetworkBadge();
+      initAccessibilityControls();
+      loadArticle();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,98 @@
+/* =============================================================================
+ * Infonnect — Core Stylesheet & WCAG 2.2 AA/AAA Accessibility Modes
+ * Supplements Tailwind CSS with print styles, skip-link focus behavior,
+ * high-contrast overrides, and dyslexia-friendly reading typography.
+ * ============================================================================= */
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Visible keyboard focus rings across all interactive elements */
+:focus-visible {
+  outline: 3px solid #0284c7;
+  outline-offset: 2px;
+}
+
+/* Skip-to-content link (hidden until keyboard-focused) */
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 0.75rem;
+  z-index: 100;
+  background: #0f172a;
+  color: #ffffff;
+  padding: 0.65rem 1rem;
+  border-radius: 0.375rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 0.75rem;
+}
+
+/* High-contrast reading mode */
+html.a11y-high-contrast body {
+  background-color: #000000 !important;
+  color: #f8fafc !important;
+}
+
+html.a11y-high-contrast header,
+html.a11y-high-contrast footer,
+html.a11y-high-contrast article,
+html.a11y-high-contrast section,
+html.a11y-high-contrast main,
+html.a11y-high-contrast .bg-white,
+html.a11y-high-contrast .bg-slate-50,
+html.a11y-high-contrast .bg-slate-100 {
+  background-color: #09090b !important;
+  color: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+
+html.a11y-high-contrast a,
+html.a11y-high-contrast h1,
+html.a11y-high-contrast h2,
+html.a11y-high-contrast h3,
+html.a11y-high-contrast p,
+html.a11y-high-contrast span,
+html.a11y-high-contrast label,
+html.a11y-high-contrast time {
+  color: #f8fafc !important;
+}
+
+html.a11y-high-contrast a {
+  text-decoration: underline;
+}
+
+/* Dyslexia-friendly reading mode (increased spacing & readable sans-serif) */
+html.a11y-dyslexia body {
+  font-family: "Trebuchet MS", "Verdana", "Arial", sans-serif !important;
+  letter-spacing: 0.04em;
+  word-spacing: 0.14em;
+  line-height: 1.85;
+}
+
+html.a11y-dyslexia p {
+  max-width: 65ch;
+}
+
+/* Clean print layout for offline archiving */
+@media print {
+  header nav,
+  #a11y-controls,
+  #network-status-badge,
+  #suggested-section {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}

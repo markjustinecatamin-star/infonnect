@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Editorial Dashboard — Infonnect</title>
+    <link rel="stylesheet" href="/assets/css/styles.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="min-h-screen bg-slate-100 text-slate-900 flex flex-col">
+    <a href="#main-content" class="skip-link">Skip to dashboard content</a>
+
+    <header class="border-b border-slate-200 bg-white">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <div class="flex items-center gap-3">
+          <a href="/index.html" class="text-xl font-extrabold tracking-tight text-slate-900">
+            Infonnect
+          </a>
+          <span class="rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
+            Editorial CMS
+          </span>
+        </div>
+
+        <div id="user-bar" class="hidden items-center gap-3 text-xs">
+          <span id="user-name" class="font-semibold text-slate-800"></span>
+          <span id="user-role" class="rounded-full bg-sky-100 px-2.5 py-0.5 font-semibold uppercase text-sky-900"></span>
+          <button
+            id="logout-btn"
+            type="button"
+            class="rounded border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-800 hover:bg-slate-100"
+          >
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+      <!-- Sign-In View -->
+      <section
+        id="login-section"
+        class="mx-auto max-w-md rounded-lg border border-slate-200 bg-white p-6 shadow-sm"
+      >
+        <h1 class="mb-1 text-xl font-bold text-slate-900">Staff & Admin Sign In</h1>
+        <p class="mb-5 text-xs text-slate-600">
+          Access is enforced by Supabase Auth and PostgreSQL Row-Level Security.
+        </p>
+
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label for="login-email" class="mb-1 block text-xs font-semibold text-slate-700">
+              Email
+            </label>
+            <input
+              id="login-email"
+              type="email"
+              required
+              autocomplete="email"
+              class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+            />
+          </div>
+
+          <div>
+            <label for="login-password" class="mb-1 block text-xs font-semibold text-slate-700">
+              Password
+            </label>
+            <input
+              id="login-password"
+              type="password"
+              required
+              autocomplete="current-password"
+              class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+            />
+          </div>
+
+          <p id="login-error" class="hidden text-xs font-medium text-red-700" role="alert"></p>
+
+          <button
+            type="submit"
+            class="w-full rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+          >
+            Sign In
+          </button>
+        </form>
+      </section>
+
+      <!-- Authenticated Workspace -->
+      <div id="cms-workspace" class="hidden space-y-8">
+        <!-- Article Editor -->
+        <section class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+          <div class="mb-4 flex items-center justify-between">
+            <h2 id="editor-heading" class="text-lg font-bold text-slate-900">
+              Compose Article
+            </h2>
+            <button
+              id="reset-form-btn"
+              type="button"
+              class="hidden rounded border border-slate-300 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+            >
+              Cancel Edit
+            </button>
+          </div>
+
+          <form id="article-form" class="grid gap-4 sm:grid-cols-2">
+            <input id="edit-article-id" type="hidden" />
+
+            <div class="sm:col-span-2">
+              <label for="art-title" class="mb-1 block text-xs font-semibold text-slate-700">
+                Headline *
+              </label>
+              <input
+                id="art-title"
+                type="text"
+                required
+                minlength="3"
+                class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+
+            <div>
+              <label for="art-category" class="mb-1 block text-xs font-semibold text-slate-700">
+                Category
+              </label>
+              <select
+                id="art-category"
+                class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+              ></select>
+            </div>
+
+            <div>
+              <label for="art-tags" class="mb-1 block text-xs font-semibold text-slate-700">
+                Tags (comma-separated)
+              </label>
+              <input
+                id="art-tags"
+                type="text"
+                placeholder="economy, iloilo, policy"
+                class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="art-excerpt" class="mb-1 block text-xs font-semibold text-slate-700">
+                Summary / Excerpt
+              </label>
+              <input
+                id="art-excerpt"
+                type="text"
+                maxlength="240"
+                class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="art-content" class="mb-1 block text-xs font-semibold text-slate-700">
+                Article Body *
+              </label>
+              <textarea
+                id="art-content"
+                required
+                rows="7"
+                class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+              ></textarea>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="art-image" class="mb-1 block text-xs font-semibold text-slate-700">
+                Cover Image (auto-compressed to &lt;150KB WebP before upload)
+              </label>
+              <input
+                id="art-image"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                class="block w-full text-xs text-slate-700"
+              />
+              <p id="image-status" class="mt-1 text-xs text-slate-500"></p>
+            </div>
+
+            <div id="admin-breaking-wrap" class="hidden sm:col-span-2 flex items-center gap-2">
+              <input id="art-breaking" type="checkbox" class="h-4 w-4" />
+              <label for="art-breaking" class="text-xs font-semibold text-slate-700">
+                Mark as Breaking News (when publishing)
+              </label>
+            </div>
+
+            <div class="sm:col-span-2 flex flex-wrap gap-3">
+              <button
+                id="save-draft-btn"
+                type="submit"
+                data-status="draft"
+                class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-100"
+              >
+                Save Draft
+              </button>
+              <button
+                id="submit-review-btn"
+                type="button"
+                class="rounded-md bg-sky-700 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-800"
+              >
+                Submit for Review
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Articles Table -->
+        <section class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+          <h2 class="mb-4 text-lg font-bold text-slate-900">Articles</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="border-b border-slate-200 text-slate-600 uppercase">
+                <tr>
+                  <th class="py-2 pr-4">Title</th>
+                  <th class="py-2 pr-4">Category</th>
+                  <th class="py-2 pr-4">Status</th>
+                  <th class="py-2 pr-4">Updated</th>
+                  <th class="py-2">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="articles-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Admin-Only Management Panels -->
+        <section id="admin-panel" class="hidden grid gap-6 lg:grid-cols-2">
+          <div class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 class="mb-4 text-lg font-bold text-slate-900">Staff Roles</h2>
+            <div id="profiles-list" class="space-y-3 text-xs"></div>
+          </div>
+
+          <div class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 class="mb-4 text-lg font-bold text-slate-900">Immutable Audit Logs</h2>
+            <div id="audit-logs-list" class="max-h-80 space-y-2 overflow-y-auto text-xs"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script type="module">
+      import { INFONNECT_CONFIG } from "/assets/js/config.js";
+      import { checkAccess, signIn, signOut } from "/assets/js/auth.js";
+      import { compressToWebP } from "/assets/js/image-compress.js";
+      import {
+        approveAndPublishArticle,
+        archiveArticle,
+        createArticle,
+        deleteArticle,
+        fetchAllProfiles,
+        fetchAuditLogs,
+        fetchEditorArticles,
+        submitArticleForReview,
+        updateArticle,
+        updateUserRole,
+        uploadArticleImage,
+      } from "/assets/js/db.js";
+      import { formatDate, showToast, slugify } from "/assets/js/ui.js";
+
+      const loginSection = document.getElementById("login-section");
+      const cmsWorkspace = document.getElementById("cms-workspace");
+      const userBar = document.getElementById("user-bar");
+      const articleForm = document.getElementById("article-form");
+      const editIdInput = document.getElementById("edit-article-id");
+      const categorySelect = document.getElementById("art-category");
+      const articlesTbody = document.getElementById("articles-tbody");
+      const adminPanel = document.getElementById("admin-panel");
+      const adminBreakingWrap = document.getElementById("admin-breaking-wrap");
+      const resetFormBtn = document.getElementById("reset-form-btn");
+
+      let currentUser = null;
+      let currentProfile = null;
+      let cachedArticles = [];
+
+      function populateCategories() {
+        categorySelect.replaceChildren();
+        for (const cat of INFONNECT_CONFIG.categories) {
+          const opt = document.createElement("option");
+          opt.value = cat;
+          opt.textContent = cat;
+          categorySelect.appendChild(opt);
+        }
+      }
+
+      function resetEditorForm() {
+        articleForm.reset();
+        editIdInput.value = "";
+        document.getElementById("editor-heading").textContent = "Compose Article";
+        document.getElementById("image-status").textContent = "";
+        resetFormBtn.classList.add("hidden");
+      }
+
+      function fillEditorForm(article) {
+        editIdInput.value = article.id;
+        document.getElementById("art-title").value = article.title;
+        document.getElementById("art-category").value = article.category || "General";
+        document.getElementById("art-tags").value = (article.tags || []).join(", ");
+        document.getElementById("art-excerpt").value = article.excerpt || "";
+        document.getElementById("art-content").value = article.content || "";
+        document.getElementById("art-breaking").checked = Boolean(article.is_breaking);
+        document.getElementById("editor-heading").textContent = "Edit Article";
+        resetFormBtn.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function makeActionButton(label, className, onClick) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = label;
+        btn.className = className;
+        btn.addEventListener("click", onClick);
+        return btn;
+      }
+
+      function renderArticlesTable(articles) {
+        articlesTbody.replaceChildren();
+        const isAdmin = currentProfile.role === "admin";
+
+        for (const article of articles) {
+          const tr = document.createElement("tr");
+
+          const tdTitle = document.createElement("td");
+          tdTitle.className = "py-3 pr-4 font-semibold text-slate-900";
+          tdTitle.textContent = article.title;
+
+          const tdCat = document.createElement("td");
+          tdCat.className = "py-3 pr-4 text-slate-600";
+          tdCat.textContent = article.category;
+
+          const tdStatus = document.createElement("td");
+          tdStatus.className = "py-3 pr-4";
+          const pill = document.createElement("span");
+          pill.className =
+            "rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold uppercase text-slate-800";
+          pill.textContent = article.status.replace("_", " ");
+          tdStatus.appendChild(pill);
+
+          const tdUpdated = document.createElement("td");
+          tdUpdated.className = "py-3 pr-4 text-slate-500";
+          tdUpdated.textContent = formatDate(article.updated_at);
+
+          const tdActions = document.createElement("td");
+          tdActions.className = "py-3 flex flex-wrap gap-1.5";
+
+          const canEdit =
+            isAdmin ||
+            (article.author_id === currentUser.id &&
+              ["draft", "in_review"].includes(article.status));
+
+          if (canEdit) {
+            tdActions.appendChild(
+              makeActionButton(
+                "Edit",
+                "rounded border border-slate-300 px-2 py-1 hover:bg-slate-100",
+                () => fillEditorForm(article)
+              )
+            );
+          }
+
+          if (!isAdmin && article.status === "draft" && article.author_id === currentUser.id) {
+            tdActions.appendChild(
+              makeActionButton(
+                "Submit",
+                "rounded bg-sky-700 px-2 py-1 text-white hover:bg-sky-800",
+                async () => {
+                  try {
+                    await submitArticleForReview(article.id);
+                    showToast("Submitted for admin review.", "success");
+                    await refreshWorkspace();
+                  } catch (err) {
+                    showToast(err.message || "Submit failed.", "error");
+                  }
+                }
+              )
+            );
+          }
+
+          if (isAdmin && article.status !== "published") {
+            tdActions.appendChild(
+              makeActionButton(
+                "Approve & Publish",
+                "rounded bg-emerald-700 px-2 py-1 text-white hover:bg-emerald-800",
+                async () => {
+                  try {
+                    const isBreaking = document.getElementById("art-breaking").checked;
+                    await approveAndPublishArticle(article, { isBreaking });
+                    showToast("Article signed (SHA-256) and published.", "success");
+                    await refreshWorkspace();
+                  } catch (err) {
+                    showToast(err.message || "Publish failed.", "error");
+                  }
+                }
+              )
+            );
+          }
+
+          if (isAdmin && article.status === "published") {
+            tdActions.appendChild(
+              makeActionButton(
+                "Archive",
+                "rounded bg-amber-700 px-2 py-1 text-white hover:bg-amber-800",
+                async () => {
+                  try {
+                    await archiveArticle(article.id);
+                    showToast("Article archived.", "info");
+                    await refreshWorkspace();
+                  } catch (err) {
+                    showToast(err.message || "Archive failed.", "error");
+                  }
+                }
+              )
+            );
+          }
+
+          if (isAdmin || (article.author_id === currentUser.id && article.status === "draft")) {
+            tdActions.appendChild(
+              makeActionButton(
+                "Delete",
+                "rounded bg-red-700 px-2 py-1 text-white hover:bg-red-800",
+                async () => {
+                  if (!window.confirm("Delete this article permanently?")) return;
+                  try {
+                    await deleteArticle(article.id);
+                    showToast("Article deleted.", "info");
+                    await refreshWorkspace();
+                  } catch (err) {
+                    showToast(err.message || "Delete failed.", "error");
+                  }
+                }
+              )
+            );
+          }
+
+          tr.append(tdTitle, tdCat, tdStatus, tdUpdated, tdActions);
+          articlesTbody.appendChild(tr);
+        }
+      }
+
+      async function renderAdminPanels() {
+        const profilesList = document.getElementById("profiles-list");
+        const logsList = document.getElementById("audit-logs-list");
+        profilesList.replaceChildren();
+        logsList.replaceChildren();
+
+        const [profiles, logs] = await Promise.all([
+          fetchAllProfiles(),
+          fetchAuditLogs(30),
+        ]);
+
+        for (const p of profiles) {
+          const row = document.createElement("div");
+          row.className = "flex items-center justify-between border-b border-slate-100 pb-2";
+
+          const info = document.createElement("span");
+          info.className = "font-medium text-slate-800";
+          info.textContent = p.full_name;
+
+          const select = document.createElement("select");
+          select.className = "rounded border border-slate-300 px-2 py-1 text-xs";
+          for (const role of ["staffer", "admin"]) {
+            const opt = document.createElement("option");
+            opt.value = role;
+            opt.textContent = role;
+            opt.selected = p.role === role;
+            select.appendChild(opt);
+          }
+          select.addEventListener("change", async () => {
+            try {
+              await updateUserRole(p.id, select.value);
+              showToast(`Updated role for ${p.full_name}.`, "success");
+              await renderAdminPanels();
+            } catch (err) {
+              showToast(err.message || "Role update failed.", "error");
+            }
+          });
+
+          row.append(info, select);
+          profilesList.appendChild(row);
+        }
+
+        for (const log of logs) {
+          const item = document.createElement("div");
+          item.className = "rounded border border-slate-100 bg-slate-50 p-2";
+          item.textContent = `[${formatDate(log.created_at)}] ${log.action} (${log.entity_type}: ${log.entity_id})`;
+          logsList.appendChild(item);
+        }
+      }
+
+      async function saveArticle(targetStatus) {
+        const title = document.getElementById("art-title").value.trim();
+        const category = document.getElementById("art-category").value;
+        const tags = document
+          .getElementById("art-tags")
+          .value.split(",")
+          .map((t) => t.trim())
+          .filter(Boolean);
+        const excerpt = document.getElementById("art-excerpt").value.trim();
+        const content = document.getElementById("art-content").value.trim();
+
+        if (title.length < 3 || !content) {
+          showToast("Headline (min 3 chars) and body are required.", "warning");
+          return;
+        }
+
+        let coverImageUrl;
+        const fileInput = document.getElementById("art-image");
+        if (fileInput.files && fileInput.files[0]) {
+          document.getElementById("image-status").textContent =
+            "Compressing to WebP...";
+          const compressed = await compressToWebP(fileInput.files[0]);
+          document.getElementById("image-status").textContent = `Compressed to ${Math.round(
+            compressed.compressedBytes / 1024
+          )} KB WebP. Uploading...`;
+          coverImageUrl = await uploadArticleImage(compressed.file, currentUser.id);
+        }
+
+        const editingId = editIdInput.value;
+        const payload = {
+          title,
+          category,
+          tags,
+          excerpt,
+          content,
+          status: targetStatus,
+        };
+        if (coverImageUrl) {
+          payload.cover_image_url = coverImageUrl;
+        }
+
+        if (editingId) {
+          await updateArticle(editingId, payload);
+          showToast("Article updated.", "success");
+        } else {
+          payload.slug = slugify(title);
+          payload.author_id = currentUser.id;
+          await createArticle(payload);
+          showToast(
+            targetStatus === "in_review"
+              ? "Article submitted for review."
+              : "Draft saved.",
+            "success"
+          );
+        }
+
+        resetEditorForm();
+        await refreshWorkspace();
+      }
+
+      async function refreshWorkspace() {
+        cachedArticles = await fetchEditorArticles();
+        renderArticlesTable(cachedArticles);
+        if (currentProfile.role === "admin") {
+          await renderAdminPanels();
+        }
+      }
+
+      function showAuthenticatedUI(auth) {
+        currentUser = auth.user;
+        currentProfile = auth.profile;
+
+        loginSection.classList.add("hidden");
+        cmsWorkspace.classList.remove("hidden");
+        userBar.classList.remove("hidden");
+        userBar.classList.add("flex");
+
+        document.getElementById("user-name").textContent = currentProfile.full_name;
+        document.getElementById("user-role").textContent = currentProfile.role;
+
+        const isAdmin = currentProfile.role === "admin";
+        adminPanel.classList.toggle("hidden", !isAdmin);
+        adminBreakingWrap.classList.toggle("hidden", !isAdmin);
+
+        refreshWorkspace();
+      }
+
+      document.getElementById("login-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById("login-error");
+        errEl.classList.add("hidden");
+
+        try {
+          const email = document.getElementById("login-email").value;
+          const password = document.getElementById("login-password").value;
+          const auth = await signIn(email, password);
+          showAuthenticatedUI(auth);
+        } catch (err) {
+          errEl.textContent = err.message || "Invalid credentials.";
+          errEl.classList.remove("hidden");
+        }
+      });
+
+      document.getElementById("logout-btn").addEventListener("click", async () => {
+        await signOut();
+        window.location.reload();
+      });
+
+      articleForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          await saveArticle("draft");
+        } catch (err) {
+          showToast(err.message || "Failed to save draft.", "error");
+        }
+      });
+
+      document.getElementById("submit-review-btn").addEventListener("click", async () => {
+        try {
+          await saveArticle("in_review");
+        } catch (err) {
+          showToast(err.message || "Failed to submit for review.", "error");
+        }
+      });
+
+      resetFormBtn.addEventListener("click", resetEditorForm);
+
+      populateCategories();
+
+      const existingAuth = await checkAccess(["staffer", "admin"]);
+      if (existingAuth) {
+        showAuthenticatedUI(existingAuth);
+      }
+    </script>
+  </body>
+</html>
