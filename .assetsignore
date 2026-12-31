@@ -1,0 +1,9 @@
+.git
+.github
+.gitignore
+.env
+.assetsignore
+README.md
+schema.sql
+scripts
+wrangler.jsonc
